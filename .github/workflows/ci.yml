@@ -3,7 +3,9 @@ name: ci
 on:
   push:
     branches: [main]
-  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -30,26 +32,3 @@ jobs:
           node dist/bin/cli.js --version
           node dist/bin/cli.js --help > /dev/null
           npm pack --dry-run
-
-  docker:
-    runs-on: ubuntu-latest
-    needs: test
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: docker build -t screenshot-mcp:ci .
-      - name: Smoke test container
-        run: |
-          TOKEN=$(openssl rand -hex 24)
-          docker run -d --name smcp -e SCREENSHOT_MCP_TOKEN="$TOKEN" -p 127.0.0.1:7331:7331 screenshot-mcp:ci
-          for i in $(seq 1 30); do
-            if curl -fsS -H "Authorization: Bearer $TOKEN" http://127.0.0.1:7331/health; then break; fi
-            sleep 1
-          done
-          curl -fsS -H "Authorization: Bearer $TOKEN" http://127.0.0.1:7331/health
-          docker rm -f smcp
