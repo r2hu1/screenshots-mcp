@@ -1,34 +1,61 @@
 ---
 name: screenshot-mcp
-description: Set up, configure, and use the local screenshot-mcp server to capture web pages, DOM elements, and raw HTML as images, extract visible page text, and manage a shared Chromium browser through MCP tools. Use when a task needs a screenshot, page rendering check, element capture, or text extraction with screenshot-mcp.
+description: Clone, build, configure, and use the screenshot-mcp server (GitHub r2hu1/screenshots-mcp, also called screenshots-api). Use when a task needs to install or run screenshot-mcp, capture a web page, DOM element, or raw HTML as an image, extract visible page text, or manage a shared Chromium browser through MCP tools.
 ---
 
 # screenshot-mcp
 
-Local-first MCP server for screenshots and page text. Chromium runs on the host. No cloud API, no API key, no screenshot upload.
+Local-first MCP server for screenshots and page text. The agent can clone it from GitHub, build it, connect it to any MCP client, and capture pages with Chromium on the host. No cloud API, no API key, no screenshot upload.
+
+Repository: <https://github.com/r2hu1/screenshots-mcp>
 
 Use this skill when:
 
-- the task needs an image of a web page or one element
-- the task needs rendered HTML turned into an image
+- screenshot-mcp is not installed and the task needs it
+- the task needs an image of a web page or one DOM element
+- the task needs raw HTML rendered to an image
 - the task needs page text without image tokens
 - the task needs to start or stop a shared browser to control memory
 
 Do not use it for PDFs, video, visual diffs, cross-browser rendering, or interactive clicking/typing.
 
-## 1. Locate the server
+## 1. Install
 
-Set `REPO` to the repository that contains `dist/bin/cli.js`:
+The skill ships an idempotent installer. It clones or updates the repo, installs dependencies, builds, and prints the client command.
 
 ```bash
-REPO=/path/to/screenshots-mcp
-ls "$REPO/dist/bin/cli.js"
+bash /path/to/this/skill/install.sh
 ```
 
-If `dist/bin/cli.js` is missing, build it:
+Default install directory: `~/.local/share/screenshot-mcp`, unless the script is run from an existing screenshot-mcp checkout, in which case that checkout is used. Override it:
 
 ```bash
-cd "$REPO"
+SCREENSHOT_MCP_HOME="$HOME/Projects/screenshots-mcp" bash /path/to/this/skill/install.sh
+```
+
+Install a browser at the same time if the host has no Chrome/Chromium:
+
+```bash
+SCREENSHOT_MCP_INSTALL_BROWSER=1 bash /path/to/this/skill/install.sh
+```
+
+The installer requires Node.js 20 or newer, npm, and git. It skips `git pull` when the checkout has local changes, and it is safe to rerun.
+
+If the script is unavailable, use the manual steps below.
+
+## 2. Manual clone and build
+
+```bash
+INSTALL_DIR="${SCREENSHOT_MCP_HOME:-$HOME/.local/share/screenshot-mcp}"
+
+if [ -d "$INSTALL_DIR/.git" ]; then
+  git -C "$INSTALL_DIR" pull --ff-only
+else
+  mkdir -p "$(dirname "$INSTALL_DIR")"
+  git clone https://github.com/r2hu1/screenshots-mcp.git "$INSTALL_DIR"
+fi
+
+cd "$INSTALL_DIR"
 npm install
 npm run build
 node dist/bin/cli.js --version
@@ -36,73 +63,49 @@ node dist/bin/cli.js --version
 
 Expected version: `0.1.0`.
 
-The server needs Node.js 20 or newer and a Chromium-family browser. If no browser is installed:
+If the checkout already exists but has local changes, do not pull over them. Build the current tree instead.
+
+Windows PowerShell equivalent:
+
+```powershell
+$InstallDir = "$env:USERPROFILE\screenshots-mcp"
+if (Test-Path "$InstallDir\.git") { git -C $InstallDir pull --ff-only }
+else { git clone https://github.com/r2hu1/screenshots-mcp.git $InstallDir }
+Set-Location $InstallDir
+npm install
+npm run build
+node dist/bin/cli.js --version
+```
+
+## 3. Browser
+
+The server does not bundle or download a browser during install. It finds, in order:
+
+1. `SCREENSHOT_MCP_BROWSER_PATH`
+2. `SCREENSHOT_MCP_CHROME_CHANNEL`
+3. Playwright's Chromium cache
+4. system Chrome, Chromium, Edge (plus Brave and Helium on macOS)
+
+If no browser is available:
 
 ```bash
-npx playwright install chromium
+cd "$INSTALL_DIR"
+npx --yes playwright install chromium
 ```
 
-Browser discovery order: `SCREENSHOT_MCP_BROWSER_PATH`, `SCREENSHOT_MCP_CHROME_CHANNEL`, Playwright's Chromium cache, then system Chrome/Chromium/Edge/Brave/Helium.
-
-## 2. Choose a transport
-
-| Situation | Use |
-| --- | --- |
-| One MCP client starts the server | stdio: `serve` |
-| Several clients share one server | HTTP daemon: `start --http` |
-| Agent shell needs `start`/`status`/`stop` | HTTP daemon |
-| One-shot task | stdio |
-
-stdio is the default and needs no token. HTTP binds `127.0.0.1` only and requires a bearer token.
-
-### stdio client config
-
-```json
-{
-  "mcpServers": {
-    "screenshot": {
-      "command": "node",
-      "args": ["/ABSOLUTE/PATH/screenshots-mcp/dist/bin/cli.js", "serve"],
-      "env": { "SCREENSHOT_MCP_LOG_LEVEL": "warn" }
-    }
-  }
-}
-```
-
-Claude Code:
+Or point at an existing executable:
 
 ```bash
-claude mcp add screenshot -- node /ABSOLUTE/PATH/screenshots-mcp/dist/bin/cli.js serve
+export SCREENSHOT_MCP_BROWSER_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 ```
 
-### HTTP daemon
+A missing browser appears as `browser_failed: Browser executable not found` on the first capture, not at server startup.
+
+## 4. Verify
 
 ```bash
-cd "$REPO"
-node dist/bin/cli.js start --http --port 7331
-node dist/bin/cli.js status --show-token
-```
-
-Point the client at `http://127.0.0.1:7331/mcp` with:
-
-```
-Authorization: Bearer <token>
-```
-
-The token is generated by `start` and stored in `~/.screenshot-mcp/state.json` with mode `0600`.
-
-Stop or restart:
-
-```bash
-node dist/bin/cli.js stop
-node dist/bin/cli.js restart
-```
-
-## 3. Verify
-
-```bash
-cd "$REPO"
-npx @modelcontextprotocol/inspector --cli node dist/bin/cli.js serve --method tools/list
+cd "$INSTALL_DIR"
+npx --yes @modelcontextprotocol/inspector --cli node dist/bin/cli.js serve --method tools/list
 ```
 
 Default tools:
@@ -125,15 +128,87 @@ list_displays        # ENABLE_DESKTOP=1
 server_shutdown      # ALLOW_SHUTDOWN=1
 ```
 
-Call a tool without the UI:
+Call a tool without the Inspector UI:
 
 ```bash
-npx @modelcontextprotocol/inspector --cli node dist/bin/cli.js serve \
+npx --yes @modelcontextprotocol/inspector --cli node dist/bin/cli.js serve \
   --method tools/call --tool-name screenshot_url \
   --tool-arg url=https://example.com --tool-arg fullPage=true
 ```
 
-## 4. Tool selection
+If the call returns an image block or JSON metadata, setup is complete.
+
+## 5. Connect a client
+
+### Claude Code
+
+```bash
+claude mcp add screenshot -- node "$INSTALL_DIR/dist/bin/cli.js" serve
+```
+
+### OpenCode
+
+```bash
+opencode mcp add screenshot -- node "$INSTALL_DIR/dist/bin/cli.js" serve
+```
+
+Add `--global` to write the global config instead of the project config.
+
+### Claude Desktop
+
+Add to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) or `%APPDATA%\Claude\claude_desktop_config.json` (Windows):
+
+```json
+{
+  "mcpServers": {
+    "screenshot": {
+      "command": "node",
+      "args": ["/ABSOLUTE/PATH/screenshots-mcp/dist/bin/cli.js", "serve"],
+      "env": { "SCREENSHOT_MCP_LOG_LEVEL": "warn" }
+    }
+  }
+}
+```
+
+Replace `/ABSOLUTE/PATH` with `$INSTALL_DIR`. Restart the client after editing.
+
+### Any stdio client
+
+Run:
+
+```text
+node /ABSOLUTE/PATH/screenshots-mcp/dist/bin/cli.js serve
+```
+
+stdout is reserved for MCP frames; logs go to stderr as JSON.
+
+### Shared HTTP daemon
+
+Use this when several clients connect to one long-lived server:
+
+```bash
+cd "$INSTALL_DIR"
+node dist/bin/cli.js start --http --port 7331
+node dist/bin/cli.js status --show-token
+```
+
+Point clients at `http://127.0.0.1:7331/mcp` with:
+
+```text
+Authorization: Bearer <token>
+```
+
+The token is generated by `start` and stored in `~/.screenshot-mcp/state.json` with mode `0600`.
+
+Lifecycle:
+
+```bash
+node dist/bin/cli.js status --json   # exit 2 when stopped
+node dist/bin/cli.js stop
+node dist/bin/cli.js restart
+```
+
+## 6. Tool selection
 
 | Goal | Tool | Notes |
 | --- | --- | --- |
@@ -146,7 +221,7 @@ npx @modelcontextprotocol/inspector --cli node dist/bin/cli.js serve \
 | Free RAM | `browser_stop` | Server and MCP connection stay alive |
 | Diagnose | `server_status` | Counters, queue, last error |
 
-## 5. Common calls
+## 7. Common calls
 
 Page screenshot:
 
@@ -227,6 +302,7 @@ Authenticated page (cookies are call-scoped, never persisted):
 Local development server:
 
 ```bash
+cd "$INSTALL_DIR"
 SCREENSHOT_MCP_ALLOW_PRIVATE_NETWORK=1 node dist/bin/cli.js serve
 ```
 
@@ -238,7 +314,7 @@ SCREENSHOT_MCP_ALLOW_PRIVATE_NETWORK=1 node dist/bin/cli.js serve
 }
 ```
 
-## 6. Defaults
+## 8. Defaults
 
 | Setting | Default |
 | --- | --- |
@@ -255,7 +331,7 @@ SCREENSHOT_MCP_ALLOW_PRIVATE_NETWORK=1 node dist/bin/cli.js serve
 
 Full-page captures taller or wider than `maxDimension` are downscaled. Metadata reports final dimensions and `truncated`.
 
-## 7. Configuration
+## 9. Configuration
 
 Precedence: defaults → `~/.screenshot-mcp/config.json` or `--config` → environment variables → CLI flags.
 
@@ -279,7 +355,7 @@ Frequently used variables:
 | `ENABLE_DESKTOP` | `false` | Registers desktop tools |
 | `ALLOW_SHUTDOWN` | `false` | Registers `server_shutdown` |
 
-Full list and JSON schema: `DOCS/configuration.md` in the repository.
+Full list and JSON schema: `$INSTALL_DIR/DOCS/configuration.md`.
 
 Recommended profiles:
 
@@ -294,7 +370,7 @@ SCREENSHOT_MCP_ALLOW_PRIVATE_NETWORK=1 node dist/bin/cli.js serve
 node dist/bin/cli.js start --http --port 7331
 ```
 
-## 8. Errors and recovery
+## 10. Errors and recovery
 
 Errors are `isError: true` text results with a code and hint.
 
@@ -316,7 +392,8 @@ Blank or partial screenshot: the page likely had not hydrated. Use `waitUntil: "
 Browser not found:
 
 ```bash
-npx playwright install chromium
+cd "$INSTALL_DIR"
+npx --yes playwright install chromium
 # or
 SCREENSHOT_MCP_BROWSER_PATH=/path/to/chrome node dist/bin/cli.js serve
 ```
@@ -324,13 +401,20 @@ SCREENSHOT_MCP_BROWSER_PATH=/path/to/chrome node dist/bin/cli.js serve
 Daemon not starting:
 
 ```bash
+cd "$INSTALL_DIR"
 node dist/bin/cli.js status --json
 tail -n 100 ~/.screenshot-mcp/daemon.log
 ```
 
 `status` exits `2` when the daemon is not running.
 
-## 9. Token and memory discipline
+Reinstall or update:
+
+```bash
+bash /path/to/this/skill/install.sh
+```
+
+## 11. Token and memory discipline
 
 1. Use `page_text` when text is enough.
 2. Capture an element instead of the whole page.
@@ -342,7 +426,7 @@ tail -n 100 ~/.screenshot-mcp/daemon.log
 
 Measured on one Apple Silicon machine with the built CLI: ~91 MB idle server RSS before any browser use, ~425 MB with Chromium running, ~152 MB after `browser_stop` because the imported Playwright module stays loaded. Restart the daemon to return to ~91 MB.
 
-## 10. Safety
+## 12. Safety
 
 - Leave private-network access off unless the target is local and the host is trusted.
 - Do not enable `ALLOW_SHUTDOWN` unless the caller should be able to stop the process.
@@ -351,9 +435,9 @@ Measured on one Apple Silicon machine with the built CLI: ~91 MB idle server RSS
 - Desktop capture records the screen, not just the page. Use it only with the operator's consent.
 - The HTTP endpoint is loopback-only, token-authenticated, and has no TLS or rate limit.
 
-## 11. Repository documentation
+## 13. Repository documentation
 
-If the repository is available:
+After install, documentation lives under `$INSTALL_DIR/DOCS/`:
 
 | Page | Contents |
 | --- | --- |
