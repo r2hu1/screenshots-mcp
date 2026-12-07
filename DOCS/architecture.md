@@ -126,8 +126,10 @@ This means queue time is part of the caller's budget. A burst of 60 s calls with
 1. Phase becomes `draining`; new calls get `shutting_down`.
 2. The drain function (`limiter.idle()`) is awaited for at most `drainMs`.
 3. Phase becomes `closed`.
-4. Registered cleanups run in order, each capped at 10 s: HTTP server close, browser pool close, state removal.
+4. Registered cleanups run in order, each capped at 10 s: limiter close, browser pool close, HTTP server close, state removal.
 5. `onShutdownComplete` lets the CLI exit.
+
+The limiter closes first so queued work is rejected; the browser closes before the HTTP listener is torn down.
 
 Browser close first closes contexts, then the connected browser, then the `BrowserServer`, with a 5 s kill fallback. This ordering avoids leaving an orphan Chromium process when the Node process exits.
 
