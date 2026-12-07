@@ -4,6 +4,10 @@ Local-first MCP server for screenshots. Lets an MCP agent capture a URL, one DOM
 
 No cloud, no API keys, no screenshot service. The URL is loaded by Chromium on your machine.
 
+
+https://github.com/user-attachments/assets/fb2bf83f-174b-4694-9ad3-1f97734376b5
+
+
 ## Why this one
 
 - **The URL stays local.** Chromium runs on your host. Nothing is uploaded to a screenshot API.
