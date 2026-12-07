@@ -1,4 +1,4 @@
-# screenshot-mcp
+# Screenshots MCP
 
 Local-first MCP server for screenshots. Lets an MCP agent capture a URL, one DOM element, or raw HTML; extract page text; and start or stop the browser.
 
@@ -83,18 +83,18 @@ npx --yes @modelcontextprotocol/inspector node dist/bin/cli.js serve
 
 ## Tools
 
-| Tool | What it does |
-| --- | --- |
-| `screenshot_url` | Screenshot a page. Viewport or full page. |
+| Tool                 | What it does                                                        |
+| -------------------- | ------------------------------------------------------------------- |
+| `screenshot_url`     | Screenshot a page. Viewport or full page.                           |
 | `screenshot_element` | Screenshot one CSS selector, with padding, hide and mask selectors. |
-| `screenshot_html` | Render raw HTML/CSS and screenshot it. |
-| `page_text` | Return visible text without image bytes. |
-| `browser_start` | Pre-warm the shared browser. |
-| `browser_stop` | Close the browser after draining, or immediately with `force`. |
-| `server_status` | Uptime, browser state, queue, counters, redacted config. |
-| `screenshot_desktop` | OS screen/display capture. Opt-in: `ENABLE_DESKTOP=1`. |
-| `list_displays` | Display list for desktop capture. Opt-in: `ENABLE_DESKTOP=1`. |
-| `server_shutdown` | Drain and exit the process. Opt-in: `ALLOW_SHUTDOWN=1`. |
+| `screenshot_html`    | Render raw HTML/CSS and screenshot it.                              |
+| `page_text`          | Return visible text without image bytes.                            |
+| `browser_start`      | Pre-warm the shared browser.                                        |
+| `browser_stop`       | Close the browser after draining, or immediately with `force`.      |
+| `server_status`      | Uptime, browser state, queue, counters, redacted config.            |
+| `screenshot_desktop` | OS screen/display capture. Opt-in: `ENABLE_DESKTOP=1`.              |
+| `list_displays`      | Display list for desktop capture. Opt-in: `ENABLE_DESKTOP=1`.       |
+| `server_shutdown`    | Drain and exit the process. Opt-in: `ALLOW_SHUTDOWN=1`.             |
 
 All tools return structured JSON metadata. Screenshot tools return `image` content unless `saveToDisk` is set. Failures are `isError: true` text results with a short code and hint.
 
@@ -105,11 +105,19 @@ All tools return structured JSON metadata. Screenshot tools return `image` conte
 ```
 
 ```json
-{ "url": "http://localhost:3000", "selector": "#app", "padding": 16, "hide": [".cookie-banner"] }
+{
+  "url": "http://localhost:3000",
+  "selector": "#app",
+  "padding": 16,
+  "hide": [".cookie-banner"]
+}
 ```
 
 ```json
-{ "html": "<h1 style='font: 48px sans-serif'>Hello</h1>", "viewport": { "width": 1200, "height": 630 } }
+{
+  "html": "<h1 style='font: 48px sans-serif'>Hello</h1>",
+  "viewport": { "width": 1200, "height": 630 }
+}
 ```
 
 ```json
@@ -145,19 +153,19 @@ Hosts that do not read `SKILL.md` can use [DOCS/agent-usage.md](DOCS/agent-usage
 
 ## Documentation
 
-| Page | Contents |
-| --- | --- |
-| [DOCS/quickstart.md](DOCS/quickstart.md) | Install, browser setup, client config, first calls |
-| [DOCS/configuration.md](DOCS/configuration.md) | Every config field and env var, precedence, paths |
-| [DOCS/tools.md](DOCS/tools.md) | Full tool reference, parameters, returns, errors |
-| [DOCS/agent-usage.md](DOCS/agent-usage.md) | Recipes for agents, token strategy, lifecycle |
-| [DOCS/security.md](DOCS/security.md) | Threat model, SSRF rules, isolation, limitations |
-| [DOCS/operations.md](DOCS/operations.md) | CLI, daemon, state files, Docker, troubleshooting |
-| [DOCS/architecture.md](DOCS/architecture.md) | Process model, components, request and shutdown flow |
-| [DOCS/performance.md](DOCS/performance.md) | Benchmark method and measured numbers |
-| [DOCS/comparison.md](DOCS/comparison.md) | Why this design, comparison by approach, when not to use |
-| [DOCS/development.md](DOCS/development.md) | Tests, build, benchmark, adding a tool |
-| [DOCS/README.md](DOCS/README.md) | Documentation index and facts at a glance |
+| Page                                           | Contents                                                 |
+| ---------------------------------------------- | -------------------------------------------------------- |
+| [DOCS/quickstart.md](DOCS/quickstart.md)       | Install, browser setup, client config, first calls       |
+| [DOCS/configuration.md](DOCS/configuration.md) | Every config field and env var, precedence, paths        |
+| [DOCS/tools.md](DOCS/tools.md)                 | Full tool reference, parameters, returns, errors         |
+| [DOCS/agent-usage.md](DOCS/agent-usage.md)     | Recipes for agents, token strategy, lifecycle            |
+| [DOCS/security.md](DOCS/security.md)           | Threat model, SSRF rules, isolation, limitations         |
+| [DOCS/operations.md](DOCS/operations.md)       | CLI, daemon, state files, Docker, troubleshooting        |
+| [DOCS/architecture.md](DOCS/architecture.md)   | Process model, components, request and shutdown flow     |
+| [DOCS/performance.md](DOCS/performance.md)     | Benchmark method and measured numbers                    |
+| [DOCS/comparison.md](DOCS/comparison.md)       | Why this design, comparison by approach, when not to use |
+| [DOCS/development.md](DOCS/development.md)     | Tests, build, benchmark, adding a tool                   |
+| [DOCS/README.md](DOCS/README.md)               | Documentation index and facts at a glance                |
 
 ## Configuration
 
