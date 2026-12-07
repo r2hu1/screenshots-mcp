@@ -1,0 +1,43 @@
+{
+  "logLevel": "warn",
+  "stateDir": "~/.screenshot-mcp",
+  "outputDir": "~/.screenshot-mcp/screenshots",
+  "serverIdleExitMs": 0,
+  "drainMs": 10000,
+  "browser": {
+    "headless": true,
+    "idleMs": 60000,
+    "args": [],
+    "noSandbox": false
+  },
+  "limits": {
+    "concurrency": 2,
+    "queueMax": 50,
+    "callTimeoutMs": 30000,
+    "maxViewportWidth": 3840,
+    "maxViewportHeight": 2160,
+    "maxFullPageHeight": 20000,
+    "maxOutputBytes": 4000000,
+    "maxDimension": 2048,
+    "maxDelayMs": 5000,
+    "maxHtmlBytes": 2000000
+  },
+  "fetch": {
+    "allowPrivateNetwork": false,
+    "allowedDomains": [],
+    "deniedDomains": []
+  },
+  "features": {
+    "allowShutdown": false,
+    "enableDesktop": false,
+    "saveToDisk": true
+  },
+  "http": {
+    "host": "127.0.0.1",
+    "port": 7331
+  },
+  "capture": {
+    "defaultFormat": "jpeg",
+    "defaultQuality": 70
+  }
+}
