@@ -9,10 +9,10 @@ No cloud, no API keys, no screenshot service. The URL is loaded by Chromium on y
 - **The URL stays local.** Chromium runs on your host. Nothing is uploaded to a screenshot API.
 - **SSRF is blocked by default.** Schemes are restricted to `http`/`https`. Loopback, RFC1918, CGNAT, link-local, cloud metadata, ULA and other special ranges are denied. DNS is resolved and every address checked. Every redirect and subresource is re-checked. Cloud metadata stays blocked even when private-network access is enabled.
 - **One browser, not one per call.** The browser is launched lazily, shared across calls, auto-relaunched after a crash, and closed after 60 s idle. `browser_stop` frees RAM while the MCP server keeps running.
-- **Bounded calls.** FIFO queue, configurable concurrency, hard per-call deadline, full-page height cap, output-byte cap, and automatic JPEG downscaling before an `output_too_large` error.
+- **Bounded calls.** FIFO queue, configurable concurrency, hard per-call deadline, full-page height cap, output-byte cap, and automatic downscale/recompression before an `output_too_large` error.
 - **Token-efficient defaults.** JPEG quality 70, longest edge resized to 2048 px, and `saveToDisk: true` returns a path instead of base64.
 - **Two transports.** stdio for a client that owns the process; streamable HTTP on `127.0.0.1` with bearer auth for a detached daemon.
-- **Measured here:** 153 ms cold start (spawn + MCP initialize), 91.5 MB idle server RSS, 278 ms browser launch. See [DOCS/performance.md](DOCS/performance.md).
+- **Measured here:** ~150–170 ms cold start (spawn + MCP initialize), ~91 MB idle server RSS, ~0.3–0.7 s browser launch. See [DOCS/performance.md](DOCS/performance.md).
 
 It is not a PDF renderer, video recorder, visual-diff service, or cross-browser lab. See [DOCS/comparison.md](DOCS/comparison.md) for the exact scope.
 
