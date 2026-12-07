@@ -6,13 +6,15 @@ From zero to a screenshot through MCP.
 
 - Node.js 20 or newer (`node --version`)
 - npm
-- A Chromium-family browser: Google Chrome, Chromium, Microsoft Edge, Brave, Helium, or Playwright Chromium
+- A Chromium-family browser: Google Chrome, Chromium, Microsoft Edge, or Playwright Chromium (Brave and Helium on macOS also work)
 
 ## 1. Install and build
 
-From the repository root:
+Clone the repository, or use an existing checkout:
 
 ```bash
+git clone https://github.com/r2hu1/screenshots-mcp.git
+cd screenshots-mcp
 npm install
 npm run build
 node dist/bin/cli.js --version
@@ -35,7 +37,7 @@ Browser selection order:
 1. `SCREENSHOT_MCP_BROWSER_PATH` — explicit executable path
 2. `SCREENSHOT_MCP_CHROME_CHANNEL` — Playwright channel, for example `chrome`
 3. Playwright Chromium cache, including `PLAYWRIGHT_BROWSERS_PATH`
-4. System installs: Chrome, Chromium, Edge, Brave, Helium (macOS/Linux/Windows candidates)
+4. System installs: Chrome, Chromium, Edge (plus Brave and Helium on macOS)
 
 If none is found, the first capture returns:
 
@@ -108,13 +110,13 @@ Authorization: Bearer <token>
 List tools without a UI:
 
 ```bash
-npx @modelcontextprotocol/inspector --cli node dist/bin/cli.js serve --method tools/list
+npx --yes @modelcontextprotocol/inspector --cli node dist/bin/cli.js serve --method tools/list
 ```
 
 Call a tool:
 
 ```bash
-npx @modelcontextprotocol/inspector --cli node dist/bin/cli.js serve \
+npx --yes @modelcontextprotocol/inspector --cli node dist/bin/cli.js serve \
   --method tools/call --tool-name screenshot_url \
   --tool-arg url=https://example.com --tool-arg fullPage=true
 ```
@@ -122,7 +124,7 @@ npx @modelcontextprotocol/inspector --cli node dist/bin/cli.js serve \
 Open the Inspector UI:
 
 ```bash
-npx @modelcontextprotocol/inspector node dist/bin/cli.js serve
+npx --yes @modelcontextprotocol/inspector node dist/bin/cli.js serve
 ```
 
 Expected tools: `screenshot_url`, `screenshot_element`, `screenshot_html`, `page_text`, `browser_start`, `browser_stop`, `server_status`.

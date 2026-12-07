@@ -12,19 +12,23 @@ No cloud, no API keys, no screenshot service. The URL is loaded by Chromium on y
 - **Bounded calls.** FIFO queue, configurable concurrency, hard per-call deadline, full-page height cap, output-byte cap, and automatic downscale/recompression before an `output_too_large` error.
 - **Token-efficient defaults.** JPEG quality 70, longest edge resized to 2048 px, and `saveToDisk: true` returns a path instead of base64.
 - **Two transports.** stdio for a client that owns the process; streamable HTTP on `127.0.0.1` with bearer auth for a detached daemon.
-- **Measured here:** ~150–170 ms cold start (spawn + MCP initialize), ~91 MB idle server RSS, ~0.3–0.7 s browser launch. See [DOCS/performance.md](DOCS/performance.md).
+- **Measured here:** ~150–175 ms cold start (spawn + MCP initialize), ~91 MB idle server RSS, ~0.3–0.7 s browser launch. See [DOCS/performance.md](DOCS/performance.md).
 
 It is not a PDF renderer, video recorder, visual-diff service, or cross-browser lab. See [DOCS/comparison.md](DOCS/comparison.md) for the exact scope.
 
 ## Quick start
 
-From this checkout:
+Install from GitHub:
 
 ```bash
+git clone https://github.com/r2hu1/screenshots-mcp.git
+cd screenshots-mcp
 npm install
 npm run build
 node dist/bin/cli.js --version   # 0.1.0
 ```
+
+Or work from an existing checkout with the same commands.
 
 Install a browser if you do not have Chrome/Chromium:
 
@@ -32,7 +36,7 @@ Install a browser if you do not have Chrome/Chromium:
 npx playwright install chromium
 ```
 
-The server finds, in order: `SCREENSHOT_MCP_BROWSER_PATH`, `SCREENSHOT_MCP_CHROME_CHANNEL`, Playwright's Chromium cache, then system Chrome/Chromium/Edge/Brave/Helium.
+The server finds, in order: `SCREENSHOT_MCP_BROWSER_PATH`, `SCREENSHOT_MCP_CHROME_CHANNEL`, Playwright's Chromium cache, then system Chrome/Chromium/Edge (plus Brave and Helium on macOS).
 
 ### Claude Desktop (stdio)
 
@@ -68,13 +72,13 @@ node dist/bin/cli.js status --show-token
 ### Verify
 
 ```bash
-npx @modelcontextprotocol/inspector --cli node dist/bin/cli.js serve --method tools/list
+npx --yes @modelcontextprotocol/inspector --cli node dist/bin/cli.js serve --method tools/list
 ```
 
 Or open the Inspector UI:
 
 ```bash
-npx @modelcontextprotocol/inspector node dist/bin/cli.js serve
+npx --yes @modelcontextprotocol/inspector node dist/bin/cli.js serve
 ```
 
 ## Tools
@@ -116,18 +120,28 @@ Private targets need `SCREENSHOT_MCP_ALLOW_PRIVATE_NETWORK=1`. Desktop capture n
 
 ## Agent skill
 
-`skills/screenshot-mcp/SKILL.md` is a portable Agent Skill for setup, configuration and use. Copy it into the host's skills directory:
+[`skills/screenshot-mcp/SKILL.md`](skills/screenshot-mcp/SKILL.md) is a portable Agent Skill. It can clone the repository, install dependencies, build, verify, connect a client, and use the tools.
+
+Install it into an agent's skill directory:
 
 ```bash
-mkdir -p ~/.config/opencode/skills
-cp -R skills/screenshot-mcp ~/.config/opencode/skills/
-
-# Claude Code
-mkdir -p ~/.claude/skills
-cp -R skills/screenshot-mcp ~/.claude/skills/
+git clone https://github.com/r2hu1/screenshots-mcp.git
+mkdir -p ~/.config/opencode/skills ~/.claude/skills
+cp -R screenshots-mcp/skills/screenshot-mcp ~/.config/opencode/skills/
+cp -R screenshots-mcp/skills/screenshot-mcp ~/.claude/skills/
 ```
 
-The skill is self-contained. Hosts that do not read `SKILL.md` can use [DOCS/agent-usage.md](DOCS/agent-usage.md) directly.
+The companion installer is idempotent and can be run directly:
+
+```bash
+bash screenshots-mcp/skills/screenshot-mcp/install.sh
+# or install a browser too
+SCREENSHOT_MCP_INSTALL_BROWSER=1 bash screenshots-mcp/skills/screenshot-mcp/install.sh
+```
+
+Default install directory: `~/.local/share/screenshot-mcp`. When the script is run from an existing checkout, that checkout is updated instead. Set `SCREENSHOT_MCP_HOME` to choose a path explicitly.
+
+Hosts that do not read `SKILL.md` can use [DOCS/agent-usage.md](DOCS/agent-usage.md) directly.
 
 ## Documentation
 
