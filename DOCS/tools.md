@@ -19,8 +19,8 @@ Accepted by `screenshot_url`, `screenshot_element` and (where noted) `screenshot
 | `viewport.deviceScaleFactor` | number 1–4 | `1` | Scales output pixels |
 | `format` | `jpeg\|png\|webp` | config `jpeg` | |
 | `quality` | integer 1–100 | config `70` | JPEG/WebP; PNG uses it for palette effort |
-| `fullPage` | boolean | tool-specific | `screenshot_url`: false; `screenshot_html`: true |
-| `waitUntil` | `load\|domcontentloaded\|networkidle\|commit` | `load` | `screenshot_url` only |
+| `fullPage` | boolean | tool-specific | `screenshot_url`: false; `screenshot_html`: true; accepted but ignored by `screenshot_element` |
+| `waitUntil` | `load\|domcontentloaded\|networkidle\|commit` | `load` | `screenshot_url` and `screenshot_element`; `screenshot_html` uses `load` |
 | `waitForSelector` | string | none | Waits for visible element after navigation |
 | `delayMs` | integer 0–60000 | `0` | Capped by `limits.maxDelayMs` (5000) |
 | `timeoutMs` | integer 1000–180000 | config `30000` | Hard call deadline |
@@ -276,10 +276,21 @@ Returns:
   "config": {
     "http": { "host": "127.0.0.1", "port": 7331 },
     "browser": { "executablePath": null, "channel": null, "headless": true, "idleMs": 60000 },
-    "limits": {},
-    "fetch": {},
-    "features": {},
-    "capture": {},
+    "limits": {
+      "concurrency": 2,
+      "queueMax": 50,
+      "callTimeoutMs": 30000,
+      "maxViewportWidth": 3840,
+      "maxViewportHeight": 2160,
+      "maxFullPageHeight": 20000,
+      "maxOutputBytes": 4000000,
+      "maxDimension": 2048,
+      "maxDelayMs": 5000,
+      "maxHtmlBytes": 2000000
+    },
+    "fetch": { "allowPrivateNetwork": false, "allowedDomains": [], "deniedDomains": [] },
+    "features": { "allowShutdown": false, "enableDesktop": false, "saveToDisk": true },
+    "capture": { "defaultFormat": "jpeg", "defaultQuality": 70 },
     "serverIdleExitMs": 0,
     "drainMs": 10000,
     "logLevel": "warn"
