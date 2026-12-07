@@ -22,6 +22,20 @@ It is not a PDF renderer, video recorder, visual-diff service, or cross-browser 
 
 ## Quick start
 
+### Set up with your AI coding agent
+
+Copy and paste this prompt to your coding agent or CLI (Claude Code, OpenCode, Codex, Cursor, etc.):
+
+```text
+Set up screenshots-mcp (https://github.com/r2hu1/screenshots-mcp) as an MCP server for me:
+1. Clone https://github.com/r2hu1/screenshots-mcp.git (or use my existing checkout), run `npm install` and `npm run build`.
+2. Ensure Chromium is available (run `npx playwright install chromium` if no system Chrome/Chromium is found).
+3. Verify the server with `node dist/bin/cli.js --version` and `npx --yes @modelcontextprotocol/inspector --cli node dist/bin/cli.js serve --method tools/list`.
+4. Add the `screenshot` MCP server (stdio: `node <ABSOLUTE_PATH>/dist/bin/cli.js serve`) to my coding agent/CLI config and confirm it is connected.
+```
+
+### Manual install
+
 Install from GitHub:
 
 ```bash
