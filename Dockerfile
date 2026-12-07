@@ -23,6 +23,7 @@ WORKDIR /app
 COPY package.json package-lock.json* ./
 RUN npm ci --omit=dev && npm cache clean --force
 
+# dist is produced by `npm run build` before `docker build`.
 COPY dist ./dist
 COPY README.md ./
 

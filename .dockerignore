@@ -1,7 +1,7 @@
 .git
 .github
 node_modules
-dist
+# dist is intentionally included: Dockerfile copies the prebuilt output.
 coverage
 .tmp-*
 *.log
